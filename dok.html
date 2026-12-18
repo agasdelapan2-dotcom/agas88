@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generator QR Code PDF — Praktis & Siap Cetak</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Library QRCode Generator (stabil via cdnjs, mendukung Canvas & SVG) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Halus: latar belakang gradien dan efek glassmorphism */
+    body {
+      background:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.18), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.16), transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.12), transparent 45%),
+        #0f172a;
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+    .glass-dark {
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 2px;
+    }
+    input[type="color"]::-webkit-color-swatch {
+      border: none;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body class="font-sans text-slate-800 antialiased selection:bg-indigo-200 selection:text-indigo-900">
+  <!-- Kontainer Utama -->
+  <div class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
+    <!-- Header -->
+    <header class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <div class="mb-2 inline-flex items-center gap-2 rounded-full bg-indigo-500/20 px-3 py-1 text-xs font-semibold tracking-wide text-indigo-200 ring-1 ring-inset ring-indigo-400/30">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            <path d="M14 14h3v3h-3zM20 14v3M14 20h6M20 20v-1"></path>
+          </svg>
+          PDF ke QR Code Instan
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
+          Generator QR Code File PDF
+        </h1>
+        <p class="mt-2 max-w-2xl text-sm text-slate-300 sm:text-base">
+          Ubah tautan PDF langsung, Google Drive, Cloudinary, atau GitHub Pages menjadi QR Code resolusi tinggi siap cetak (PNG &amp; SVG) dengan label dokumen opsional.
+        </p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          id="btnUseSample"
+          type="button"
+          class="inline-flex items-center gap-2 rounded-xl bg-white/10 px-3.5 py-2.5 text-xs font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/20 active:scale-[0.98]"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="8" y1="13" x2="16" y2="13"></line>
+            <line x1="8" y1="17" x2="13" y2="17"></line>
+          </svg>
+          Muat Contoh
+        </button>
+        <button
+          id="btnReset"
+          type="button"
+          class="inline-flex items-center gap-2 rounded-xl bg-rose-500/20 px-3.5 py-2.5 text-xs font-semibold text-rose-100 ring-1 ring-rose-400/30 transition hover:bg-rose-500/30 active:scale-[0.98]"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          Reset
+        </button>
+      </div>
+    </header>
+
+    <!-- Notifikasi Toast Inline -->
+    <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 opacity-0 transition-all duration-300">
+      <div id="toastInner" class="flex items-center gap-2 rounded-2xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-2xl ring-1 ring-white/15">
+        <span id="toastIcon"></span>
+        <span id="toastMessage">Siap!</span>
+      </div>
+    </div>
+
+    <!-- Layout Utama 2 Kolom -->
+    <main class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+      <!-- Kolom Kiri: Form Pengaturan -->
+      <section class="glass-card rounded-3xl p-5 shadow-2xl sm:p-7 lg:col-span-7">
+        <div class="space-y-6">
+          <!-- 1. Input URL PDF -->
+          <div>
+            <div class="mb-2 flex items-center justify-between gap-2">
+              <label for="pdfUrl" class="text-sm font-bold text-slate-900">
+                1. URL / Tautan File PDF <span class="text-rose-500">*</span>
+              </label>
+              <span id="statusBadge" class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
+                <span class="h-2 w-2 rounded-full bg-slate-400"></span>
+                Menunggu URL
+              </span>
+            </div>
+            <div class="relative">
+              <input
+                id="pdfUrl"
+                type="url"
+                inputmode="url"
+                autocomplete="off"
+                placeholder="https://contoh.com/dokumen.pdf atau link Google Drive..."
+                class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3.5 pr-11 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15"
+              />
+              <button
+                id="btnClearUrl"
+                type="button"
+                title="Hapus URL"
+                class="absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+              >
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Helper Google Drive Otomatis -->
+            <div id="gdriveHelper" class="mt-3 hidden rounded-2xl border border-amber-200 bg-amber-50 p-3.5">
+              <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex items-start gap-2.5">
+                  <svg class="mt-0.5 h-5 w-5 shrink-0 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                  </svg>
+                  <div class="text-xs text-amber-900">
+                    <p class="font-bold">Link Google Drive terdeteksi</p>
+                    <p class="mt-0.5 text-amber-800">Ubah ke format <strong>direct preview</strong> atau <strong>direct download</strong> agar lebih mulus saat dibuka dari ponsel.</p>
+                  </div>
+                </div>
+                <div class="flex shrink-0 gap-2">
+                  <button
+                    id="btnGdrivePreview"
+                    type="button"
+                    class="rounded-xl bg-amber-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-amber-700 active:scale-[0.98]"
+                  >
+                    Format Preview
+                  </button>
+                  <button
+                    id="btnGdriveDownload"
+                    type="button"
+                    class="rounded-xl bg-white px-3 py-2 text-xs font-semibold text-amber-800 ring-1 ring-amber-300 transition hover:bg-amber-100 active:scale-[0.98]"
+                  >
+                    Format Unduh
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <p id="urlHint" class="mt-2 text-xs text-slate-500">
+              Mendukung link langsung <code class="rounded bg-slate-100 px-1 py-0.5 text-slate-700">.pdf</code>, Google Drive, Cloudinary, dan GitHub Pages.
+            </p>
+          </div>
+
+          <!-- 2. Label / Judul Dokumen Opsional -->
+          <div>
+            <label for="docLabel" class="mb-2 block text-sm font-bold text-slate-900">
+              2. Judul / Label Dokumen <span class="font-normal text-slate-500">(opsional)</span>
+            </label>
+            <input
+              id="docLabel"
+              type="text"
+              maxlength="60"
+              placeholder="Contoh: Modul Panduan 2026 atau Surat Keputusan #012"
+              class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15"
+            />
+            <p class="mt-1.5 text-xs text-slate-500">
+              Jika diisi, teks akan muncul rapi di bawah QR Code saat diunduh sebagai PNG.
+            </p>
+          </div>
+
+          <!-- 3. Pengaturan Tampilan QR -->
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 sm:p-5">
+            <h2 class="mb-4 text-sm font-bold text-slate-900">3. Pengaturan QR Code</h2>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <!-- Ukuran -->
+              <div>
+                <label for="qrSize" class="mb-1.5 block text-xs font-semibold text-slate-700">
+                  Ukuran Unduhan PNG
+                </label>
+                <select
+                  id="qrSize"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15"
+                >
+                  <option value="256">256 × 256 px (Kecil / Layar)</option>
+                  <option value="512" selected>512 × 512 px (Standar / Disarankan)</option>
+                  <option value="1024">1024 × 1024 px (Resolusi Tinggi / Cetak)</option>
+                </select>
+              </div>
+
+              <!-- Koreksi Error -->
+              <div>
+                <label for="qrEcLevel" class="mb-1.5 block text-xs font-semibold text-slate-700">
+                  Tingkat Koreksi Error
+                </label>
+                <select
+                  id="qrEcLevel"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15"
+                >
+                  <option value="L">L — Rendah (7% pemulihan)</option>
+                  <option value="M" selected>M — Menengah (15% pemulihan)</option>
+                  <option value="Q">Q — Kuat (25% pemulihan)</option>
+                  <option value="H">H — Maksimal (30% pemulihan)</option>
+                </select>
+              </div>
+
+              <!-- Warna Foreground -->
+              <div>
+                <label for="qrFgColor" class="mb-1.5 block text-xs font-semibold text-slate-700">
+                  Warna QR (Foreground)
+                </label>
+                <div class="flex items-center gap-2 rounded-xl border border-slate-300 bg-white p-1.5">
+                  <input
+                    id="qrFgColor"
+                    type="color"
+                    value="#0f172a"
+                    class="h-8 w-10 cursor-pointer rounded-lg border-0 bg-transparent"
+                  />
+                  <input
+                    id="qrFgHex"
+                    type="text"
+                    value="#0f172a"
+                    maxlength="7"
+                    class="w-full bg-transparent px-1 font-mono text-xs font-semibold uppercase text-slate-800 outline-none"
+                  />
+                </div>
+              </div>
+
+              <!-- Warna Background -->
+              <div>
+                <label for="qrBgColor" class="mb-1.5 block text-xs font-semibold text-slate-700">
+                  Warna Latar (Background)
+                </label>
+                <div class="flex items-center gap-2 rounded-xl border border-slate-300 bg-white p-1.5">
+                  <input
+                    id="qrBgColor"
+                    type="color"
+                    value="#ffffff"
+                    class="h-8 w-10 cursor-pointer rounded-lg border-0 bg-transparent"
+                  />
+                  <input
+                    id="qrBgHex"
+                    type="text"
+                    value="#ffffff"
+                    maxlength="7"
+                    class="w-full bg-transparent px-1 font-mono text-xs font-semibold uppercase text-slate-800 outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Peringatan kontras rendah -->
+            <div id="contrastWarning" class="mt-3 hidden rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 ring-1 ring-rose-200">
+              Kontras warna terlihat cukup rendah. Pastikan warna QR jauh lebih gelap dari latar belakang agar mudah dipindai kamera ponsel.
+            </div>
+          </div>
+
+          <!-- Tips Ringkas -->
+          <div class="flex items-start gap-3 rounded-2xl bg-indigo-50/80 p-4 text-xs text-indigo-900 ring-1 ring-indigo-100">
+            <svg class="mt-0.5 h-5 w-5 shrink-0 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            <div class="space-y-1">
+              <p class="font-bold">Tips agar QR Code selalu bisa dipindai:</p>
+              <p class="text-indigo-800">Untuk file di Google Drive, pastikan izin berbagi sudah diatur ke <strong>"Siapa saja yang memiliki link" → Pelihat</strong>. Uji pindai menggunakan kamera HP sebelum dicetak massal.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Kolom Kanan: Kartu Pratinjau & Unduh -->
+      <aside class="lg:sticky lg:top-6 lg:col-span-5">
+        <div class="glass-card overflow-hidden rounded-3xl shadow-2xl">
+          <!-- Bar Atas Kartu -->
+          <div class="flex items-center justify-between border-b border-slate-200/80 bg-slate-50/70 px-5 py-4">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Pratinjau QR Code</h2>
+              <p id="previewMeta" class="text-xs text-slate-500">512px • Koreksi M</p>
+            </div>
+            <span id="providerTag" class="rounded-lg bg-slate-200/70 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-slate-700">
+              URL
+            </span>
+          </div>
+
+          <!-- Area QR Preview -->
+          <div class="flex flex-col items-center justify-center p-6 sm:p-8">
+            <div
+              id="qrCardFrame"
+              class="flex w-full max-w-[300px] flex-col items-center rounded-3xl border border-slate-200 bg-white p-5 shadow-lg transition-colors duration-200"
+            >
+              <!-- Canvas Pratinjau -->
+              <canvas id="previewCanvas" class="h-auto w-full rounded-xl"></canvas>
+
+              <!-- Placeholder saat URL kosong/tidak valid -->
+              <div id="emptyState" class="hidden flex-col items-center justify-center py-10 text-center">
+                <div class="mb-3 rounded-2xl bg-slate-100 p-4 text-slate-400">
+                  <svg class="h-10 w-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                    <path d="M14 14h3v3h-3zM20 14v3M14 20h6M20 20v-1"></path>
+                  </svg>
+                </div>
+                <p class="text-sm font-semibold text-slate-700">Masukkan URL PDF</p>
+                <p class="mt-1 text-xs text-slate-500">QR Code akan muncul otomatis di sini</p>
+              </div>
+
+              <!-- Label Dokumen di Pratinjau -->
+              <p
+                id="previewLabel"
+                class="mt-3 hidden w-full break-words text-center text-sm font-bold leading-snug text-slate-900"
+              ></p>
+            </div>
+
+            <!-- URL Aktif -->
+            <div class="mt-4 w-full rounded-xl bg-slate-100 px-3 py-2 text-center">
+              <p id="activeUrlText" class="truncate font-mono text-[11px] text-slate-600">
+                Belum ada tautan aktif
+              </p>
+            </div>
+
+            <!-- Tombol Aksi Utama -->
+            <div class="mt-5 grid w-full grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <button
+                id="btnDownloadPng"
+                type="button"
+                disabled
+                class="inline-flex items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-600/25 transition hover:bg-indigo-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none"
+              >
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Unduh PNG
+              </button>
+              <button
+                id="btnDownloadSvg"
+                type="button"
+                disabled
+                class="inline-flex items-center justify-center gap-2 rounded-2xl bg-slate-900 px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-slate-900/20 transition hover:bg-slate-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none"
+              >
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                  <polyline points="2 17 12 22 22 17"></polyline>
+                  <polyline points="2 12 12 17 22 12"></polyline>
+                </svg>
+                Unduh SVG
+              </button>
+            </div>
+
+            <!-- Tombol Salin Link -->
+            <button
+              id="btnCopyLink"
+              type="button"
+              disabled
+              class="mt-2.5 inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              Salin Link
+            </button>
+          </div>
+        </div>
+
+        <p class="mt-4 text-center text-xs text-slate-400">
+          Semua proses pembuatan QR dilakukan 100% di browser Anda — cepat &amp; privat.
+        </p>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Contoh URL PDF publik agar pengguna langsung melihat cara kerjanya
+      const SAMPLE_URL = 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf';
+      const SAMPLE_LABEL = 'Contoh Dokumen PDF';
+
+      // Ambil elemen DOM
+      const pdfUrlInput = document.getElementById('pdfUrl');
+      const docLabelInput = document.getElementById('docLabel');
+      const qrSizeSelect = document.getElementById('qrSize');
+      const qrEcLevelSelect = document.getElementById('qrEcLevel');
+      const qrFgColorInput = document.getElementById('qrFgColor');
+      const qrFgHexInput = document.getElementById('qrFgHex');
+      const qrBgColorInput = document.getElementById('qrBgColor');
+      const qrBgHexInput = document.getElementById('qrBgHex');
+
+      const statusBadge = document.getElementById('statusBadge');
+      const urlHint = document.getElementById('urlHint');
+      const providerTag = document.getElementById('providerTag');
+      const previewMeta = document.getElementById('previewMeta');
+      const gdriveHelper = document.getElementById('gdriveHelper');
+      const contrastWarning = document.getElementById('contrastWarning');
+
+      const previewCanvas = document.getElementById('previewCanvas');
+      const qrCardFrame = document.getElementById('qrCardFrame');
+      const emptyState = document.getElementById('emptyState');
+      const previewLabel = document.getElementById('previewLabel');
+      const activeUrlText = document.getElementById('activeUrlText');
+
+      const btnClearUrl = document.getElementById('btnClearUrl');
+      const btnUseSample = document.getElementById('btnUseSample');
+      const btnReset = document.getElementById('btnReset');
+      const btnGdrivePreview = document.getElementById('btnGdrivePreview');
+      const btnGdriveDownload = document.getElementById('btnGdriveDownload');
+      const btnDownloadPng = document.getElementById('btnDownloadPng');
+      const btnDownloadSvg = document.getElementById('btnDownloadSvg');
+      const btnCopyLink = document.getElementById('btnCopyLink');
+
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toastMessage');
+      const toastIcon = document.getElementById('toastIcon');
+
+      let toastTimer = null;
+      let isValidCurrentUrl = false;
+
+      // Helper: render QR code ke elemen canvas menggunakan library qrcode-generator
+      function drawQrToCanvas(canvas, text, options) {
+        const size = options.width || 320;
+        const margin = options.margin !== undefined ? options.margin : 2;
+        const ecLevel = options.errorCorrectionLevel || 'M';
+        const dark = (options.color && options.color.dark) || '#0f172a';
+        const light = (options.color && options.color.light) || '#ffffff';
+
+        const qr = qrcode(0, ecLevel);
+        qr.addData(text);
+        qr.make();
+
+        const moduleCount = qr.getModuleCount();
+        const totalModules = moduleCount + margin * 2;
+        const tileSize = size / totalModules;
+
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        // Background
+        ctx.fillStyle = light;
+        ctx.fillRect(0, 0, size, size);
+
+        // Modules
+        ctx.fillStyle = dark;
+        for (let r = 0; r < moduleCount; r++) {
+          for (let c = 0; c < moduleCount; c++) {
+            if (qr.isDark(r, c)) {
+              const x = Math.round((c + margin) * tileSize);
+              const y = Math.round((r + margin) * tileSize);
+              const w = Math.ceil((c + margin + 1) * tileSize) - x;
+              const h = Math.ceil((r + margin + 1) * tileSize) - y;
+              ctx.fillRect(x, y, w, h);
+            }
+          }
+        }
+      }
+
+      // Helper: buat string SVG dari teks menggunakan library qrcode-generator
+      function generateQrSvgString(text, options) {
+        const margin = options.margin !== undefined ? options.margin : 2;
+        const ecLevel = options.errorCorrectionLevel || 'M';
+        const dark = (options.color && options.color.dark) || '#0f172a';
+        const light = (options.color && options.color.light) || '#ffffff';
+        const size = options.width || 512;
+
+        const qr = qrcode(0, ecLevel);
+        qr.addData(text);
+        qr.make();
+
+        const moduleCount = qr.getModuleCount();
+        const totalModules = moduleCount + margin * 2;
+        let path = '';
+
+        for (let r = 0; r < moduleCount; r++) {
+          for (let c = 0; c < moduleCount; c++) {
+            if (qr.isDark(r, c)) {
+              path += `M${c + margin},${r + margin}h1v1h-1z`;
+            }
+          }
+        }
+
+        return [
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalModules} ${totalModules}" width="${size}" height="${size}" shape-rendering="crispEdges">`,
+          `<rect width="100%" height="100%" fill="${light}"/>`,
+          `<path d="${path}" fill="${dark}"/>`,
+          `</svg>`,
+        ].join('');
+      }
+
+      // Menampilkan notifikasi toast singkat (tanpa alert)
+      function showToast(message, type = 'success') {
+        clearTimeout(toastTimer);
+        toastMessage.textContent = message;
+        toastIcon.innerHTML =
+          type === 'error'
+            ? '<span class="inline-block h-2.5 w-2.5 rounded-full bg-rose-400"></span>'
+            : '<span class="inline-block h-2.5 w-2.5 rounded-full bg-emerald-400"></span>';
+
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('opacity-100', 'translate-y-0');
+          toast.classList.add('opacity-0', 'translate-y-2');
+        }, 2400);
+      }
+
+      // Ekstrak File ID Google Drive dari berbagai pola URL
+      function extractGoogleDriveId(url) {
+        const patterns = [
+          /\/file\/d\/([a-zA-Z0-9_-]+)/,
+          /[?&]id=([a-zA-Z0-9_-]+)/,
+          /\/d\/([a-zA-Z0-9_-]+)/,
+        ];
+        for (const regex of patterns) {
+          const match = url.match(regex);
+          if (match && match[1]) {
+            return match[1];
+          }
+        }
+        return null;
+      }
+
+      // Validasi URL HTTP/HTTPS
+      function validateUrl(raw) {
+        const value = raw.trim();
+        if (!value) return { valid: false, reason: 'empty', url: '' };
+        try {
+          const parsed = new URL(value);
+          if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+            return { valid: false, reason: 'protocol', url: value };
+          }
+          return { valid: true, reason: 'ok', url: parsed.href, parsed };
+        } catch (err) {
+          return { valid: false, reason: 'syntax', url: value };
+        }
+      }
+
+      // Deteksi sumber/penyedia tautan
+      function detectProvider(parsedUrl) {
+        const host = parsedUrl.hostname.toLowerCase();
+        const path = parsedUrl.pathname.toLowerCase();
+        if (host.includes('drive.google.com')) return 'Google Drive';
+        if (host.includes('res.cloudinary.com') || host.includes('cloudinary.com')) return 'Cloudinary';
+        if (host.includes('github.io') || host.includes('githubusercontent.com')) return 'GitHub Pages';
+        if (path.endsWith('.pdf')) return 'PDF Direct';
+        return 'Web URL';
+      }
+
+      // Hitung rasio kontras sederhana (luminance WCAG) untuk peringatan
+      function hexToLuminance(hex) {
+        const clean = hex.replace('#', '');
+        if (clean.length !== 6) return 0;
+        const r = parseInt(clean.slice(0, 2), 16) / 255;
+        const g = parseInt(clean.slice(2, 4), 16) / 255;
+        const b = parseInt(clean.slice(4, 6), 16) / 255;
+        const toLinear = (c) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+        return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+      }
+
+      function checkContrast(fg, bg) {
+        const l1 = hexToLuminance(fg);
+        const l2 = hexToLuminance(bg);
+        const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+        if (ratio < 3.0) {
+          contrastWarning.classList.remove('hidden');
+        } else {
+          contrastWarning.classList.add('hidden');
+        }
+      }
+
+      // Pembaruan badge status validasi
+      function setStatusBadge(mode, text) {
+        const styles = {
+          idle: ['bg-slate-100 text-slate-600', 'bg-slate-400'],
+          valid: ['bg-emerald-100 text-emerald-800', 'bg-emerald-500'],
+          invalid: ['bg-rose-100 text-rose-800', 'bg-rose-500'],
+        };
+        const [pillClass, dotClass] = styles[mode] || styles.idle;
+        statusBadge.className = `inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${pillClass}`;
+        statusBadge.innerHTML = `<span class="h-2 w-2 rounded-full ${dotClass}"></span>${text}`;
+      }
+
+      // Render QR Code ke Canvas pratinjau
+      function renderQrPreview() {
+        const rawUrl = pdfUrlInput.value;
+        const validation = validateUrl(rawUrl);
+        const size = parseInt(qrSizeSelect.value, 10) || 512;
+        const ecLevel = qrEcLevelSelect.value || 'M';
+        const fgColor = qrFgColorInput.value || '#0f172a';
+        const bgColor = qrBgColorInput.value || '#ffffff';
+        const label = docLabelInput.value.trim();
+
+        btnClearUrl.classList.toggle('hidden', rawUrl.length === 0);
+        previewMeta.textContent = `${size}px • Koreksi ${ecLevel}`;
+        checkContrast(fgColor, bgColor);
+
+        // Atur warna bingkai pratinjau sesuai background QR
+        qrCardFrame.style.backgroundColor = bgColor;
+        previewLabel.style.color = fgColor;
+
+        // Tampilkan label di bawah QR jika diisi
+        if (label) {
+          previewLabel.textContent = label;
+          previewLabel.classList.remove('hidden');
+        } else {
+          previewLabel.textContent = '';
+          previewLabel.classList.add('hidden');
+        }
+
+        // Cek apakah Google Drive helper perlu ditampilkan
+        if (validation.valid && validation.parsed.hostname.toLowerCase().includes('drive.google.com')) {
+          const id = extractGoogleDriveId(validation.url);
+          if (id) {
+            gdriveHelper.classList.remove('hidden');
+          } else {
+            gdriveHelper.classList.add('hidden');
+          }
+        } else {
+          gdriveHelper.classList.add('hidden');
+        }
+
+        // Jika tidak valid / kosong
+        if (!validation.valid) {
+          isValidCurrentUrl = false;
+          previewCanvas.classList.add('hidden');
+          emptyState.classList.remove('hidden');
+          emptyState.classList.add('flex');
+          btnDownloadPng.disabled = true;
+          btnDownloadSvg.disabled = true;
+          btnCopyLink.disabled = true;
+          providerTag.textContent = 'URL';
+          activeUrlText.textContent = 'Belum ada tautan aktif';
+
+          if (validation.reason === 'empty') {
+            setStatusBadge('idle', 'Menunggu URL');
+            urlHint.textContent = 'Mendukung link langsung .pdf, Google Drive, Cloudinary, dan GitHub Pages.';
+            urlHint.className = 'mt-2 text-xs text-slate-500';
+          } else if (validation.reason === 'protocol') {
+            setStatusBadge('invalid', 'Harus http/https');
+            urlHint.textContent = 'Pastikan URL diawali dengan https:// atau http://.';
+            urlHint.className = 'mt-2 text-xs font-medium text-rose-600';
+          } else {
+            setStatusBadge('invalid', 'URL tidak valid');
+            urlHint.textContent = 'Format tautan belum valid. Contoh: https://domain.com/file.pdf';
+            urlHint.className = 'mt-2 text-xs font-medium text-rose-600';
+          }
+          return;
+        }
+
+        // URL valid
+        isValidCurrentUrl = true;
+        const provider = detectProvider(validation.parsed);
+        providerTag.textContent = provider;
+        activeUrlText.textContent = validation.url;
+        setStatusBadge('valid', 'URL Valid');
+        urlHint.textContent =
+          provider === 'PDF Direct'
+            ? 'Tautan langsung ke file PDF terdeteksi. Siap dibuat QR Code!'
+            : `Tautan ${provider} valid dan siap dipindai.`;
+        urlHint.className = 'mt-2 text-xs font-medium text-emerald-700';
+
+        previewCanvas.classList.remove('hidden');
+        emptyState.classList.add('hidden');
+        emptyState.classList.remove('flex');
+        btnDownloadPng.disabled = false;
+        btnDownloadSvg.disabled = false;
+        btnCopyLink.disabled = false;
+
+        try {
+          if (typeof qrcode === 'undefined') {
+            throw new Error('Library qrcode belum termuat');
+          }
+          drawQrToCanvas(previewCanvas, validation.url, {
+            width: 320,
+            margin: 2,
+            errorCorrectionLevel: ecLevel,
+            color: {
+              dark: fgColor,
+              light: bgColor,
+            },
+          });
+        } catch (err) {
+          console.error(err);
+          showToast('Terjadi kesalahan saat merender QR', 'error');
+        }
+      }
+
+      // Buat nama file aman dari label
+      function buildFileName(ext) {
+        const raw = docLabelInput.value.trim();
+        const slug = raw
+          ? raw
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/g, '-')
+              .replace(/^-+|-+$/g, '')
+              .slice(0, 40)
+          : 'qr-pdf';
+        return `${slug || 'qr-pdf'}.${ext}`;
+      }
+
+      // Unduh PNG resolusi tinggi (termasuk label di bawah jika diisi)
+      async function downloadPng() {
+        const validation = validateUrl(pdfUrlInput.value);
+        if (!validation.valid) return;
+
+        const size = parseInt(qrSizeSelect.value, 10) || 512;
+        const ecLevel = qrEcLevelSelect.value || 'M';
+        const fgColor = qrFgColorInput.value || '#0f172a';
+        const bgColor = qrBgColorInput.value || '#ffffff';
+        const label = docLabelInput.value.trim();
+
+        try {
+          const qrCanvas = document.createElement('canvas');
+          drawQrToCanvas(qrCanvas, validation.url, {
+            width: size,
+            margin: 2,
+            errorCorrectionLevel: ecLevel,
+            color: { dark: fgColor, light: bgColor },
+          });
+
+          const outCanvas = document.createElement('canvas');
+          const ctx = outCanvas.getContext('2d');
+
+          if (!label) {
+            outCanvas.width = size;
+            outCanvas.height = size;
+            ctx.drawImage(qrCanvas, 0, 0);
+          } else {
+            const padding = Math.round(size * 0.06);
+            const fontSize = Math.max(16, Math.round(size * 0.048));
+            ctx.font = `700 ${fontSize}px Inter, system-ui, sans-serif`;
+
+            // Bungkus teks label agar tidak meluber
+            const maxTextWidth = size - padding * 2;
+            const words = label.split(/\s+/);
+            const lines = [];
+            let currentLine = '';
+
+            for (const word of words) {
+              const testLine = currentLine ? `${currentLine} ${word}` : word;
+              if (ctx.measureText(testLine).width > maxTextWidth && currentLine) {
+                lines.push(currentLine);
+                currentLine = word;
+              } else {
+                currentLine = testLine;
+              }
+            }
+            if (currentLine) lines.push(currentLine);
+
+            const lineHeight = Math.round(fontSize * 1.3);
+            const extraHeight = lines.length * lineHeight + padding;
+
+            outCanvas.width = size;
+            outCanvas.height = size + extraHeight;
+
+            // Latar belakang
+            ctx.fillStyle = bgColor;
+            ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+
+            // Gambar QR Code
+            ctx.drawImage(qrCanvas, 0, 0);
+
+            // Gambar Teks Label
+            ctx.fillStyle = fgColor;
+            ctx.font = `700 ${fontSize}px Inter, system-ui, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            let y = size + Math.round(padding * 0.15);
+            for (const line of lines) {
+              ctx.fillText(line, outCanvas.width / 2, y);
+              y += lineHeight;
+            }
+          }
+
+          const link = document.createElement('a');
+          link.download = buildFileName('png');
+          link.href = outCanvas.toDataURL('image/png');
+          link.click();
+          showToast(`PNG ${size}px berhasil diunduh`);
+        } catch (err) {
+          console.error(err);
+          showToast('Gagal mengunduh PNG', 'error');
+        }
+      }
+
+      // Unduh SVG vektor
+      async function downloadSvg() {
+        const validation = validateUrl(pdfUrlInput.value);
+        if (!validation.valid) return;
+
+        const ecLevel = qrEcLevelSelect.value || 'M';
+        const fgColor = qrFgColorInput.value || '#0f172a';
+        const bgColor = qrBgColorInput.value || '#ffffff';
+
+        try {
+          const svgString = generateQrSvgString(validation.url, {
+            width: parseInt(qrSizeSelect.value, 10) || 512,
+            margin: 2,
+            errorCorrectionLevel: ecLevel,
+            color: { dark: fgColor, light: bgColor },
+          });
+
+          const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.download = buildFileName('svg');
+          link.href = url;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('SVG vektor berhasil diunduh');
+        } catch (err) {
+          console.error(err);
+          showToast('Gagal mengunduh SVG', 'error');
+        }
+      }
+
+      // Salin link ke clipboard (kompatibel iFrame)
+      function copyCurrentLink() {
+        if (!isValidCurrentUrl) return;
+        const text = pdfUrlInput.value.trim();
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          showToast('Link PDF berhasil disalin');
+        } catch (err) {
+          console.error(err);
+          showToast('Gagal menyalin link', 'error');
+        } finally {
+          document.body.removeChild(temp);
+        }
+      }
+
+      // Sinkronisasi color picker dengan input hex
+      function syncHexInput(colorInput, hexInput) {
+        colorInput.addEventListener('input', () => {
+          hexInput.value = colorInput.value.toUpperCase();
+          renderQrPreview();
+        });
+        hexInput.addEventListener('input', () => {
+          const val = hexInput.value.trim();
+          if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+            colorInput.value = val;
+            renderQrPreview();
+          }
+        });
+      }
+
+      // Event Listeners
+      pdfUrlInput.addEventListener('input', renderQrPreview);
+      docLabelInput.addEventListener('input', renderQrPreview);
+      qrSizeSelect.addEventListener('change', renderQrPreview);
+      qrEcLevelSelect.addEventListener('change', renderQrPreview);
+      syncHexInput(qrFgColorInput, qrFgHexInput);
+      syncHexInput(qrBgColorInput, qrBgHexInput);
+
+      btnClearUrl.addEventListener('click', () => {
+        pdfUrlInput.value = '';
+        pdfUrlInput.focus();
+        renderQrPreview();
+      });
+
+      btnUseSample.addEventListener('click', () => {
+        pdfUrlInput.value = SAMPLE_URL;
+        docLabelInput.value = SAMPLE_LABEL;
+        renderQrPreview();
+        showToast('Contoh link PDF dimuat');
+      });
+
+      btnReset.addEventListener('click', () => {
+        pdfUrlInput.value = '';
+        docLabelInput.value = '';
+        qrSizeSelect.value = '512';
+        qrEcLevelSelect.value = 'M';
+        qrFgColorInput.value = '#0f172a';
+        qrFgHexInput.value = '#0F172A';
+        qrBgColorInput.value = '#ffffff';
+        qrBgHexInput.value = '#FFFFFF';
+        renderQrPreview();
+        showToast('Pengaturan direset');
+      });
+
+      btnGdrivePreview.addEventListener('click', () => {
+        const id = extractGoogleDriveId(pdfUrlInput.value.trim());
+        if (!id) return;
+        pdfUrlInput.value = `https://drive.google.com/file/d/${id}/preview`;
+        renderQrPreview();
+        showToast('Dikonversi ke format Preview Google Drive');
+      });
+
+      btnGdriveDownload.addEventListener('click', () => {
+        const id = extractGoogleDriveId(pdfUrlInput.value.trim());
+        if (!id) return;
+        pdfUrlInput.value = `https://drive.google.com/uc?export=download&id=${id}`;
+        renderQrPreview();
+        showToast('Dikonversi ke format Unduh Google Drive');
+      });
+
+      btnDownloadPng.addEventListener('click', downloadPng);
+      btnDownloadSvg.addEventListener('click', downloadSvg);
+      btnCopyLink.addEventListener('click', copyCurrentLink);
+
+      // Muat contoh awal agar halaman langsung menampilkan QR Code saat dibuka
+      pdfUrlInput.value = SAMPLE_URL;
+      docLabelInput.value = SAMPLE_LABEL;
+      renderQrPreview();
+    })();
+  </script>
+</body>
+</html>

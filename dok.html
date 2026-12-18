@@ -250,13 +250,13 @@
                   <input
                     id="qrFgColor"
                     type="color"
-                    value="#0f172a"
+                    value="#000000"
                     class="h-8 w-10 cursor-pointer rounded-lg border-0 bg-transparent"
                   />
                   <input
                     id="qrFgHex"
                     type="text"
-                    value="#0f172a"
+                    value="#000000"
                     maxlength="7"
                     class="w-full bg-transparent px-1 font-mono text-xs font-semibold uppercase text-slate-800 outline-none"
                   />
@@ -461,7 +461,7 @@
         const size = options.width || 320;
         const margin = options.margin !== undefined ? options.margin : 2;
         const ecLevel = options.errorCorrectionLevel || 'M';
-        const dark = (options.color && options.color.dark) || '#0f172a';
+        const dark = (options.color && options.color.dark) || '#000000';
         const light = (options.color && options.color.light) || '#ffffff';
 
         const qr = qrcode(0, ecLevel);
@@ -475,20 +475,21 @@
         canvas.width = size;
         canvas.height = size;
         const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
 
         // Background
         ctx.fillStyle = light;
         ctx.fillRect(0, 0, size, size);
 
-        // Modules
+        // Modules kotak tajam (motif klasik)
         ctx.fillStyle = dark;
         for (let r = 0; r < moduleCount; r++) {
           for (let c = 0; c < moduleCount; c++) {
             if (qr.isDark(r, c)) {
-              const x = Math.round((c + margin) * tileSize);
-              const y = Math.round((r + margin) * tileSize);
-              const w = Math.ceil((c + margin + 1) * tileSize) - x;
-              const h = Math.ceil((r + margin + 1) * tileSize) - y;
+              const x = Math.floor((c + margin) * tileSize);
+              const y = Math.floor((r + margin) * tileSize);
+              const w = Math.floor((c + margin + 1) * tileSize) - x;
+              const h = Math.floor((r + margin + 1) * tileSize) - y;
               ctx.fillRect(x, y, w, h);
             }
           }
@@ -499,7 +500,7 @@
       function generateQrSvgString(text, options) {
         const margin = options.margin !== undefined ? options.margin : 2;
         const ecLevel = options.errorCorrectionLevel || 'M';
-        const dark = (options.color && options.color.dark) || '#0f172a';
+        const dark = (options.color && options.color.dark) || '#000000';
         const light = (options.color && options.color.light) || '#ffffff';
         const size = options.width || 512;
 
@@ -627,7 +628,7 @@
         const validation = validateUrl(rawUrl);
         const size = parseInt(qrSizeSelect.value, 10) || 512;
         const ecLevel = qrEcLevelSelect.value || 'M';
-        const fgColor = qrFgColorInput.value || '#0f172a';
+        const fgColor = qrFgColorInput.value || '#000000';
         const bgColor = qrBgColorInput.value || '#ffffff';
         const label = docLabelInput.value.trim();
 
@@ -746,7 +747,7 @@
 
         const size = parseInt(qrSizeSelect.value, 10) || 512;
         const ecLevel = qrEcLevelSelect.value || 'M';
-        const fgColor = qrFgColorInput.value || '#0f172a';
+        const fgColor = qrFgColorInput.value || '#000000';
         const bgColor = qrBgColorInput.value || '#ffffff';
         const label = docLabelInput.value.trim();
 
@@ -830,7 +831,7 @@
         if (!validation.valid) return;
 
         const ecLevel = qrEcLevelSelect.value || 'M';
-        const fgColor = qrFgColorInput.value || '#0f172a';
+        const fgColor = qrFgColorInput.value || '#000000';
         const bgColor = qrBgColorInput.value || '#ffffff';
 
         try {
@@ -917,8 +918,8 @@
         docLabelInput.value = '';
         qrSizeSelect.value = '512';
         qrEcLevelSelect.value = 'M';
-        qrFgColorInput.value = '#0f172a';
-        qrFgHexInput.value = '#0F172A';
+        qrFgColorInput.value = '#000000';
+        qrFgHexInput.value = '#000000';
         qrBgColorInput.value = '#ffffff';
         qrBgHexInput.value = '#FFFFFF';
         renderQrPreview();

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Status Permohonan PTK</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: #ffffff;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .table-container {
+      width: 100%;
+      max-width: 520px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    /* Header */
+    thead th.col-nama {
+      background-color: #000000;
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 700;
+      text-align: left;
+      padding: 12px 14px;
+      width: 58%;
+      border: 1px solid #000000;
+    }
+
+    thead th.col-ptk,
+    thead th.col-pengajuan {
+      background-color: #ffff00;
+      color: #000000;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.3;
+      padding: 6px 8px;
+      border: 1px solid #ffff00;
+    }
+
+    thead th.col-ptk {
+      width: 24%;
+    }
+
+    thead th.col-pengajuan {
+      width: 18%;
+    }
+
+    /* Body */
+    tbody td {
+      border: 1px solid #cfcfcf;
+      padding: 6px 12px;
+      font-size: 14px;
+      color: #111111;
+      vertical-align: middle;
+      height: 30px;
+    }
+
+    tbody td.nama-kapal {
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    tbody td.checkbox-cell {
+      text-align: center;
+    }
+
+    tbody td.status-sudah {
+      text-align: center;
+      color: #00b050;
+      font-weight: 700;
+    }
+
+    tbody td.status-belum {
+      text-align: center;
+      color: #ff0000;
+      font-weight: 700;
+    }
+
+    /* Custom Checkbox */
+    .custom-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 17px;
+      height: 17px;
+      border: 2px solid #000000;
+      border-radius: 3px;
+      background-color: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      position: relative;
+    }
+
+    .custom-checkbox:checked {
+      background-color: #000000;
+      border-color: #000000;
+    }
+
+    .custom-checkbox:checked::after {
+      content: "";
+      width: 4px;
+      height: 8px;
+      border: solid #ffffff;
+      border-width: 0 2.2px 2.2px 0;
+      transform: rotate(45deg);
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th class="col-nama">Nama Kapal</th>
+          <th class="col-ptk">Status<br>Permohonan<br>PTK</th>
+          <th class="col-pengajuan">Status<br>Pengajuan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="nama-kapal">KLM.SUMBER RIZKY</td>
+          <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" checked></td>
+          <td class="status-sudah">Sudah</td>
+        </tr>
+        <tr>
+          <td class="nama-kapal">KLM.SUMBER RIZKY 02</td>
+          <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" checked></td>
+          <td class="status-sudah">Sudah</td>
+        </tr>
+        <tr>
+          <td class="nama-kapal">KLM.SUMBER REZKY A</td>
+          <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" checked></td>
+          <td class="status-sudah">Sudah</td>
+        </tr>
+        <tr>
+          <td class="nama-kapal">KLM.ADI RAHMATULLAH PUTRA</td>
+          <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox"></td>
+          <td class="status-belum">Belum</td>
+        </tr>
+        <tr>
+          <td class="nama-kapal">KLM.SUMBER REZKY B</td>
+          <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox"></td>
+          <td class="status-belum">Belum</td>
+        </tr>
+        <tr>
+          <td class="nama-kapal">KLM.QUDRAT ILAHI</td>
+          <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox"></td>
+          <td class="status-belum">Belum</td>
+        </tr>
+        <tr>
+          <td class="nama-kapal">KLM.FIRDAH JAYA 03</td>
+          <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox"></td>
+          <td class="status-belum">Belum</td>
+        </tr>
+        <tr>
+          <td class="nama-kapal">KLM.SYUKRAN 3</td>
+          <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" checked></td>
+          <td class="status-sudah">Sudah</td>
+        </tr>
+        <tr>
+          <td class="nama-kapal">KLM.SYUKRAN 03</td>
+          <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox"></td>
+          <td class="status-belum">Belum</td>
+        </tr>
+        <tr>
+          <td class="nama-kapal">KLM.BUNGA RIZKA</td>
+          <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox"></td>
+          <td class="status-belum">Belum</td>
+        </tr>
+        <tr>
+          <td class="nama-kapal">KLM.SURYA UTAMA 77</td>
+          <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox"></td>
+          <td class="status-belum">Belum</td>
+        </tr>
+        <tr>
+          <td class="nama-kapal">KLM.MARHABAN 02</td>
+          <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox"></td>
+          <td class="status-belum">Belum</td>
+        </tr>
+        <tr>
+          <td class="nama-kapal">KLM.BERKAT SABAR 05</td>
+          <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox"></td>
+          <td class="status-belum">Belum</td>
+        </tr>
+        <tr>
+          <td class="nama-kapal">KLM.BERKAH ILAHI 99</td>
+          <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox"></td>
+          <td class="status-belum">Belum</td>
+        </tr>
+        <tr>
+          <td class="nama-kapal">KLM.SUMBER REZKY 88</td>
+          <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox"></td>
+          <td class="status-belum">Belum</td>
+        </tr>
+        <tr>
+          <td class="nama-kapal">KLM.ANUGERAH REZKY PUTRA</td>
+          <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox"></td>
+          <td class="status-belum">Belum</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>

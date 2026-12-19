@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rekap PTK Online Bulanan - PT. AGAS88</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #fff;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .wrap { width: 100%; max-width: 560px; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .toolbar-left { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    input[type="month"], select, button {
+      padding: 6px 10px;
+      font-size: 13px;
+      border: 1px solid #222;
+      border-radius: 4px;
+      background: #fff;
+    }
+    button { background: #000; color: #fff; cursor: pointer; font-weight: 700; }
+    .info { font-size: 12px; color: #444; margin-bottom: 8px; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    thead th.col-nama {
+      background: #000; color: #fff; font-size: 18px; font-weight: 700;
+      text-align: left; padding: 10px 12px; width: 58%; border: 1px solid #000;
+    }
+    thead th.col-ptk, thead th.col-pengajuan {
+      background: #ffff00; color: #000; font-size: 12px; font-weight: 700;
+      text-align: center; line-height: 1.25; padding: 6px; border: 1px solid #e6e600;
+    }
+    thead th.col-ptk { width: 24%; }
+    thead th.col-pengajuan { width: 18%; }
+    tbody td {
+      border: 1px solid #cfcfcf; padding: 6px 10px; font-size: 13px;
+      color: #111; vertical-align: middle; height: 32px;
+    }
+    tbody td.nama-kapal { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    tbody td.checkbox-cell, tbody td.status-sudah, tbody td.status-belum { text-align: center; }
+    tbody td.status-sudah { color: #00b050; font-weight: 700; }
+    tbody td.status-belum { color: #ff0000; font-weight: 700; }
+    .custom-checkbox {
+      appearance: none; -webkit-appearance: none; width: 17px; height: 17px;
+      border: 2px solid #000; border-radius: 3px; background: #fff; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .custom-checkbox:checked { background: #000; border-color: #000; }
+    .custom-checkbox:checked::after {
+      content: ""; width: 4px; height: 8px; border: solid #fff;
+      border-width: 0 2.2px 2.2px 0; transform: rotate(45deg); margin-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <label for="bulanInput"><strong>Bulan:</strong></label>
+        <input type="month" id="bulanInput" value="2026-12">
+        <select id="petugasSelect">
+          <option value="OPAN">OPAN</option>
+          <option value="FAHRUL">FAHRUL</option>
+        </select>
+      </div>
+      <button type="button" id="btnResetBulan">Reset Bulan</button>
+    </div>
+    <div class="info" id="syncStatus">Mode lokal aktif (masukkan URL Apps Script untuk simpan ke Google Sheets).</div>
+
+    <table>
+      <thead>
+        <tr>
+          <th class="col-nama">Nama Kapal</th>
+          <th class="col-ptk">Status<br>Permohonan<br>PTK</th>
+          <th class="col-pengajuan">Status<br>Pengajuan</th>
+        </tr>
+      </thead>
+      <tbody id="tbodyKapal"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx5ISWNZ_Nbp8UK8leQy6C_bFByWvdO0k_Q5EtzoFnFrWOmW1evcloi2hLLJ-r143UheA/exec"; // Tempel Web App URL Google Apps Script di sini
+    const KAPAL_LIST = [
+      "KLM.SUMBER RIZKY", "KLM.SUMBER RIZKY 02", "KLM.SUMBER REZKY A",
+      "KLM.ADI RAHMATULLAH PUTRA", "KLM.SUMBER REZKY B", "KLM.QUDRAT ILAHI",
+      "KLM.FIRDAH JAYA 03", "KLM.SYUKRAN 3", "KLM.SYUKRAN 03",
+      "KLM.BUNGA RIZKA", "KLM.SURYA UTAMA 77", "KLM.MARHABAN 02",
+      "KLM.BERKAT SABAR 05", "KLM.BERKAH ILAHI 99", "KLM.SUMBER REZKY 88",
+      "KLM.ANUGERAH REZKY PUTRA"
+    ];
+    const DEFAULT_CHECKED = new Set([
+      "KLM.SUMBER RIZKY", "KLM.SUMBER RIZKY 02", "KLM.SUMBER REZKY A", "KLM.SYUKRAN 3"
+    ]);
+
+    const bulanInput = document.getElementById("bulanInput");
+    const petugasSelect = document.getElementById("petugasSelect");
+    const tbody = document.getElementById("tbodyKapal");
+    const syncStatus = document.getElementById("syncStatus");
+
+    function storageKey(bulan) {
+      return `ptk_agas88_${bulan}`;
+    }
+
+    function getLocalData(bulan) {
+      const raw = localStorage.getItem(storageKey(bulan));
+      if (raw) return JSON.parse(raw);
+      const initial = {};
+      KAPAL_LIST.forEach(k => { initial[k] = DEFAULT_CHECKED.has(k); });
+      return initial;
+    }
+
+    function saveLocalData(bulan, data) {
+      localStorage.setItem(storageKey(bulan), JSON.stringify(data));
+    }
+
+    async function syncToSheet(bulan, namaKapal, checked) {
+      if (!APPS_SCRIPT_URL) return;
+      try {
+        syncStatus.textContent = `Menyimpan ${namaKapal} (${bulan})...`;
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            bulan,
+            nama_kapal: namaKapal,
+            status_ptk: checked,
+            status_pengajuan: checked ? "Sudah" : "Belum",
+            petugas: petugasSelect.value,
+            updated_at: new Date().toISOString()
+          })
+        });
+        syncStatus.textContent = `Tersimpan ke Sheet (${bulan}) - ${petugasSelect.value}.`;
+      } catch (err) {
+        syncStatus.textContent = "Gagal sync ke Sheet, tersimpan di memori HP.";
+      }
+    }
+
+    async function loadFromSheet(bulan) {
+      if (!APPS_SCRIPT_URL) return null;
+      try {
+        const res = await fetch(`${APPS_SCRIPT_URL}?bulan=${encodeURIComponent(bulan)}`);
+        if (!res.ok) return null;
+        const rows = await res.json();
+        const map = getLocalData(bulan);
+        rows.forEach(r => {
+          if (r.nama_kapal in map) map[r.nama_kapal] = Boolean(r.status_ptk);
+        });
+        saveLocalData(bulan, map);
+        return map;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function renderTable(data) {
+      tbody.innerHTML = "";
+      KAPAL_LIST.forEach(nama => {
+        const checked = Boolean(data[nama]);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="nama-kapal" title="${nama}">${nama}</td>
+          <td class="checkbox-cell">
+            <input type="checkbox" class="custom-checkbox" ${checked ? "checked" : ""}>
+          </td>
+          <td class="${checked ? "status-sudah" : "status-belum"}">${checked ? "Sudah" : "Belum"}</td>
+        `;
+        const cb = tr.querySelector("input");
+        const statusTd = tr.querySelector("td:last-child");
+        cb.addEventListener("change", () => {
+          const isChecked = cb.checked;
+          statusTd.textContent = isChecked ? "Sudah" : "Belum";
+          statusTd.className = isChecked ? "status-sudah" : "status-belum";
+          const current = getLocalData(bulanInput.value);
+          current[nama] = isChecked;
+          saveLocalData(bulanInput.value, current);
+          syncToSheet(bulanInput.value, nama, isChecked);
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function initMonth() {
+      const bulan = bulanInput.value;
+      const localData = getLocalData(bulan);
+      renderTable(localData);
+      const sheetData = await loadFromSheet(bulan);
+      if (sheetData) {
+        renderTable(sheetData);
+        syncStatus.textContent = `Data bulan ${bulan} dimuat dari Google Sheets.`;
+      }
+    }
+
+    document.getElementById("btnResetBulan").addEventListener("click", () => {
+      const bulan = bulanInput.value;
+      const cleared = {};
+      KAPAL_LIST.forEach(k => { cleared[k] = false; });
+      saveLocalData(bulan, cleared);
+      renderTable(cleared);
+      syncStatus.textContent = `Centang bulan ${bulan} direset ke Belum.`;
+    });
+
+    bulanInput.addEventListener("change", initMonth);
+    initMonth();
+  </script>
+</body>
+</html>

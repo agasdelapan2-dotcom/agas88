@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arsip Sertifikat Karantina Indonesia</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px 12px;
+      background: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #1e293b;
+    }
+
+    .karantina-wrapper {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 24px;
+      background: #f8fafc;
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+    }
+
+    .karantina-header {
+      text-align: center;
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid #0f766e;
+    }
+
+    .karantina-header h1 {
+      margin: 0 0 8px 0;
+      color: #0f766e;
+      font-size: 26px;
+    }
+
+    .karantina-header p {
+      margin: 0;
+      color: #64748b;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* Toolbar Pencarian */
+    .karantina-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 260px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 38px 10px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #ffffff;
+      color: #0f172a;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: #0f766e;
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: #64748b;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 2px 6px;
+      display: none;
+    }
+
+    .search-clear.visible {
+      display: block;
+    }
+
+    .search-meta {
+      font-size: 13px;
+      color: #475569;
+      white-space: nowrap;
+    }
+
+    .karantina-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .doc-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+
+    .doc-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+      border-color: #0f766e;
+    }
+
+    .doc-badge {
+      display: inline-block;
+      background: #ccfbf1;
+      color: #0f766e;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+      width: fit-content;
+    }
+
+    .doc-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0 0 6px 0;
+      color: #0f172a;
+      word-break: break-word;
+    }
+
+    .doc-desc {
+      font-size: 13px;
+      color: #64748b;
+      margin: 0 0 16px 0;
+      word-break: break-all;
+    }
+
+    .doc-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-doc {
+      flex: 1 1 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 6px;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: background 0.2s;
+      text-align: center;
+    }
+
+    .btn-view {
+      background: #0f766e;
+      color: #ffffff;
+    }
+    .btn-view:hover { background: #115e59; }
+
+    .btn-download {
+      background: #2563eb;
+      color: #ffffff;
+    }
+    .btn-download:hover { background: #1d4ed8; }
+
+    .btn-copy {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    .btn-copy:hover { background: #e2e8f0; }
+
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 32px 16px;
+      background: #ffffff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      color: #64748b;
+      margin-top: 8px;
+    }
+
+    /* Modal Preview */
+    .doc-modal {
+      display: none;
+      position: fixed;
+      z-index: 99999;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(3px);
+      padding: 12px;
+    }
+
+    .doc-modal-content {
+      background-color: #ffffff;
+      margin: 0 auto;
+      width: 100%;
+      max-width: 950px;
+      height: 94vh;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);
+    }
+
+    .doc-modal-header {
+      padding: 14px 20px;
+      background: #0f766e;
+      color: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .doc-modal-header h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .doc-modal-close {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: none;
+      font-size: 20px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .doc-modal-close:hover { background: rgba(255, 255, 255, 0.35); }
+
+    .doc-modal-body {
+      flex: 1;
+      background: #e2e8f0;
+      position: relative;
+    }
+
+    .doc-modal-body iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .doc-modal-footer {
+      padding: 12px 18px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .doc-modal-footer span {
+      flex: 1 1 240px;
+    }
+
+    .btn-modal-open {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      padding: 8px 14px;
+    }
+
+    /* Notifikasi Salin */
+    #copyToast {
+      visibility: hidden;
+      min-width: 200px;
+      background-color: #1e293b;
+      color: #fff;
+      text-align: center;
+      border-radius: 8px;
+      padding: 10px 16px;
+      position: fixed;
+      z-index: 100000;
+      left: 50%;
+      bottom: 30px;
+      transform: translateX(-50%);
+      font-size: 13px;
+    }
+    #copyToast.show {
+      visibility: visible;
+      animation: fadein 0.3s, fadeout 0.3s 2.2s;
+    }
+    @keyframes fadein { from { bottom: 10px; opacity: 0; } to { bottom: 30px; opacity: 1; } }
+    @keyframes fadeout { from { bottom: 30px; opacity: 1; } to { bottom: 10px; opacity: 0; } }
+
+    @media (max-width: 520px) {
+      .karantina-wrapper {
+        padding: 16px;
+      }
+      .karantina-header h1 {
+        font-size: 21px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="karantina-wrapper">
+    <header class="karantina-header">
+      <h1>Arsip Sertifikat Karantina Indonesia</h1>
+      <p>Dokumen Pembebasan Karantina (KI-2). Klik <b>Lihat</b> untuk pratinjau atau <b>Unduh/Cetak</b> untuk membuka halaman resmi.</p>
+    </header>
+
+    <div class="karantina-toolbar">
+      <div class="search-box">
+        <input
+          type="text"
+          id="docSearch"
+          class="search-input"
+          placeholder="Cari nomor sertifikat, judul, atau ID..."
+          oninput="filterDokumen()"
+        />
+        <button type="button" id="clearSearch" class="search-clear" onclick="resetPencarian()" title="Hapus pencarian">&times;</button>
+      </div>
+      <div id="searchCount" class="search-meta">Menampilkan 4 dari 4 dokumen</div>
+    </div>
+
+    <section class="karantina-grid" id="docGrid">
+      <!-- Dokumen 1 -->
+      <article class="doc-card" data-search="sertifikat karantina #1 2026-i3.0-7202.0-k.i.2-000065 vil7rw0 nzlhawi3yzc4">
+        <div>
+          <span class="doc-badge">KI-2 • PEMBEBASAN</span>
+          <h2 class="doc-title">2026-I3.0-7202.0-K.I.2-000065</h2>
+          <p class="doc-desc">Sertifikat #1 • ID: NzlhYWIzYzgt...X3ZpZXcy</p>
+        </div>
+        <div class="doc-actions">
+          <button class="btn-doc btn-view" onclick="bukaModal('2026-I3.0-7202.0-K.I.2-000065', 'https://cert.karantinaindonesia.go.id/print_cert/pembebasan/ki2/NzlhYWIzYzgtZjRhNC00M2U5LTg4M2QtMzQ5MTE0ODA1MzA2X3ZpZXcy')">👁️ Lihat</button>
+          <a class="btn-doc btn-download" href="https://cert.karantinaindonesia.go.id/print_cert/pembebasan/ki2/NzlhYWIzYzgtZjRhNC00M2U5LTg4M2QtMzQ5MTE0ODA1MzA2X3ZpZXcy" target="_blank" rel="noopener noreferrer">⬇️ Unduh / Cetak</a>
+          <button class="btn-doc btn-copy" onclick="salinLink('https://cert.karantinaindonesia.go.id/print_cert/pembebasan/ki2/NzlhYWIzYzgtZjRhNC00M2U5LTg4M2QtMzQ5MTE0ODA1MzA2X3ZpZXcy')">📋 Salin</button>
+        </div>
+      </article>
+
+      <!-- Dokumen 2 -->
+      <article class="doc-card" data-search="sertifikat karantina #2 nwy4njexodmt">
+        <div>
+          <span class="doc-badge">KI-2 • PEMBEBASAN</span>
+          <h2 class="doc-title">Sertifikat Karantina #2</h2>
+          <p class="doc-desc">ID: NWY4NjExODMt...X3ZpZXcy</p>
+        </div>
+        <div class="doc-actions">
+          <button class="btn-doc btn-view" onclick="bukaModal('Sertifikat Karantina #2', 'https://cert.karantinaindonesia.go.id/print_cert/pembebasan/ki2/NWY4NjExODMtZTE2ZS00NGI0LWI0MjItYmZiZmZjMzExODVkX3ZpZXcy')">👁️ Lihat</button>
+          <a class="btn-doc btn-download" href="https://cert.karantinaindonesia.go.id/print_cert/pembebasan/ki2/NWY4NjExODMtZTE2ZS00NGI0LWI0MjItYmZiZmZjMzExODVkX3ZpZXcy" target="_blank" rel="noopener noreferrer">⬇️ Unduh / Cetak</a>
+          <button class="btn-doc btn-copy" onclick="salinLink('https://cert.karantinaindonesia.go.id/print_cert/pembebasan/ki2/NWY4NjExODMtZTE2ZS00NGI0LWI0MjItYmZiZmZjMzExODVkX3ZpZXcy')">📋 Salin</button>
+        </div>
+      </article>
+
+      <!-- Dokumen 3 -->
+      <article class="doc-card" data-search="sertifikat karantina #3 mzezngzkowqt">
+        <div>
+          <span class="doc-badge">KI-2 • PEMBEBASAN</span>
+          <h2 class="doc-title">Sertifikat Karantina #3</h2>
+          <p class="doc-desc">ID: MzEzNGZkOWQt...X3ZpZXcy</p>
+        </div>
+        <div class="doc-actions">
+          <button class="btn-doc btn-view" onclick="bukaModal('Sertifikat Karantina #3', 'https://cert.karantinaindonesia.go.id/print_cert/pembebasan/ki2/MzEzNGZkOWQtOTA2NC00ODJmLTk4MmMtNzk1Y2Y2MDJiOWM0X3ZpZXcy')">👁️ Lihat</button>
+          <a class="btn-doc btn-download" href="https://cert.karantinaindonesia.go.id/print_cert/pembebasan/ki2/MzEzNGZkOWQtOTA2NC00ODJmLTk4MmMtNzk1Y2Y2MDJiOWM0X3ZpZXcy" target="_blank" rel="noopener noreferrer">⬇️ Unduh / Cetak</a>
+          <button class="btn-doc btn-copy" onclick="salinLink('https://cert.karantinaindonesia.go.id/print_cert/pembebasan/ki2/MzEzNGZkOWQtOTA2NC00ODJmLTk4MmMtNzk1Y2Y2MDJiOWM0X3ZpZXcy')">📋 Salin</button>
+        </div>
+      </article>
+
+      <!-- Dokumen 4 -->
+      <article class="doc-card" data-search="sertifikat karantina #4 zdvmmzk4yjmt">
+        <div>
+          <span class="doc-badge">KI-2 • PEMBEBASAN</span>
+          <h2 class="doc-title">Sertifikat Karantina #4</h2>
+          <p class="doc-desc">ID: ZDVmMzk4YjMt...X3ZpZXcy</p>
+        </div>
+        <div class="doc-actions">
+          <button class="btn-doc btn-view" onclick="bukaModal('Sertifikat Karantina #4', 'https://cert.karantinaindonesia.go.id/print_cert/pembebasan/ki2/ZDVmMzk4YjMtYTU4YS00ZjQ4LTlkMDYtYWM3YjZkYWIwYmVkX3ZpZXcy')">👁️ Lihat</button>
+          <a class="btn-doc btn-download" href="https://cert.karantinaindonesia.go.id/print_cert/pembebasan/ki2/ZDVmMzk4YjMtYTU4YS00ZjQ4LTlkMDYtYWM3YjZkYWIwYmVkX3ZpZXcy" target="_blank" rel="noopener noreferrer">⬇️ Unduh / Cetak</a>
+          <button class="btn-doc btn-copy" onclick="salinLink('https://cert.karantinaindonesia.go.id/print_cert/pembebasan/ki2/ZDVmMzk4YjMtYTU4YS00ZjQ4LTlkMDYtYWM3YjZkYWIwYmVkX3ZpZXcy')">📋 Salin</button>
+        </div>
+      </article>
+    </section>
+
+    <div id="emptyState" class="empty-state">
+      Tidak ada sertifikat yang cocok dengan kata kunci pencarian.
+    </div>
+  </main>
+
+  <!-- Modal Preview -->
+  <div id="docModal" class="doc-modal">
+    <div class="doc-modal-content">
+      <div class="doc-modal-header">
+        <h3 id="modalTitle">Pratinjau Dokumen</h3>
+        <button class="doc-modal-close" onclick="tutupModal()">&times;</button>
+      </div>
+      <div class="doc-modal-body">
+        <iframe id="modalIframe" src=""></iframe>
+      </div>
+      <div class="doc-modal-footer">
+        <span>Jika pratinjau tidak muncul (diblokir server), silakan klik tombol di kanan.</span>
+        <a id="modalOpenLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-doc btn-download btn-modal-open">Buka di Tab Baru ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="copyToast">Link berhasil disalin!</div>
+
+  <script>
+    function filterDokumen() {
+      const input = document.getElementById('docSearch');
+      const query = input.value.trim().toLowerCase();
+      const clearBtn = document.getElementById('clearSearch');
+      const cards = document.querySelectorAll('#docGrid .doc-card');
+      const emptyState = document.getElementById('emptyState');
+      const countLabel = document.getElementById('searchCount');
+
+      clearBtn.classList.toggle('visible', query.length > 0);
+
+      let visibleCount = 0;
+      cards.forEach(card => {
+        const text = (card.innerText + ' ' + (card.getAttribute('data-search') || '')).toLowerCase();
+        const match = !query || text.includes(query);
+        card.style.display = match ? 'flex' : 'none';
+        if (match) visibleCount++;
+      });
+
+      countLabel.textContent = `Menampilkan ${visibleCount} dari ${cards.length} dokumen`;
+      emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+
+    function resetPencarian() {
+      document.getElementById('docSearch').value = '';
+      filterDokumen();
+      document.getElementById('docSearch').focus();
+    }
+
+    function bukaModal(judul, url) {
+      document.getElementById('modalTitle').textContent = judul;
+      document.getElementById('modalIframe').src = url;
+      document.getElementById('modalOpenLink').href = url;
+      document.getElementById('docModal').style.display = 'block';
+    }
+
+    function tutupModal() {
+      document.getElementById('docModal').style.display = 'none';
+      document.getElementById('modalIframe').src = '';
+    }
+
+    window.addEventListener('click', function (event) {
+      const modal = document.getElementById('docModal');
+      if (event.target === modal) {
+        tutupModal();
+      }
+    });
+
+    function salinLink(url) {
+      navigator.clipboard.writeText(url).then(function () {
+        const toast = document.getElementById('copyToast');
+        toast.className = 'show';
+        setTimeout(function () {
+          toast.className = toast.className.replace('show', '');
+        }, 2500);
+      });
+    }
+  </script>
+</body>
+</html>

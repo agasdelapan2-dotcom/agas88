@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabel Data Barang Otomatis</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #f9f9f9;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 16px;
+        }
+
+        th, td {
+            border: 1.5px solid #000;
+            padding: 8px 12px;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            text-align: center;
+            font-weight: bold;
+            background-color: #fff;
+        }
+
+        /* Lebar kolom sesuai gambar */
+        .col-no {
+            width: 50px;
+            text-align: center;
+        }
+
+        .col-nama {
+            width: 55%;
+        }
+
+        .col-jumlah {
+            width: 35%;
+        }
+
+        /* Gaya untuk kolom yang bisa diedit langsung */
+        [contenteditable="true"]:hover {
+            background-color: #f0f8ff;
+            outline: 1px dashed #007bff;
+        }
+
+        [contenteditable="true"]:focus {
+            background-color: #e8f4fd;
+            outline: 2px solid #007bff;
+        }
+
+        /* Input angka tanpa tampilan kotak agar menyatu seperti teks biasa */
+        .input-jumlah {
+            border: none;
+            width: 80px;
+            font-size: 16px;
+            font-family: Arial, sans-serif;
+            background: transparent;
+            outline: none;
+        }
+
+        .input-jumlah:focus {
+            background-color: #e8f4fd;
+            border-bottom: 1px solid #007bff;
+        }
+
+        /* Bagian Total */
+        .row-total td.empty-cell {
+            border: none;
+        }
+
+        .row-total td.total-label {
+            text-align: right;
+            font-weight: bold;
+            border: none;
+            border-right: 1.5px solid #000;
+            padding-right: 15px;
+        }
+
+        .row-total td.total-value {
+            font-weight: bold;
+            border: 1.5px solid #000;
+            border-top: none;
+            border-right: none;
+            border-left: 1.5px solid #000;
+            border-bottom: 1.5px solid #000;
+        }
+
+        /* Tombol bantu (tidak ikut ter-print) */
+        .controls {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            padding: 8px 15px;
+            cursor: pointer;
+            font-size: 14px;
+            border: none;
+            border-radius: 4px;
+            background-color: #007bff;
+            color: white;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        .btn-print {
+            background-color: #28a745;
+        }
+
+        .btn-print:hover {
+            background-color: #218838;
+        }
+
+        /* Sembunyikan tombol saat dicetak */
+        @media print {
+            body {
+                background-color: #fff;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                padding: 0;
+            }
+            .controls {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <table id="dataTable">
+        <thead>
+            <tr>
+                <th class="col-no">No</th>
+                <th class="col-nama">Nama umum/dagang</th>
+                <th class="col-jumlah">Jumlah/satuan</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody">
+            <tr>
+                <td class="col-no">1</td>
+                <td contenteditable="true">SAYURAN KUBIS</td>
+                <td><input type="number" class="input-jumlah" value="1000" oninput="hitungTotal()"> <span contenteditable="true">kilogram</span></td>
+            </tr>
+            <tr>
+                <td class="col-no">2</td>
+                <td contenteditable="true">SAYURAN BUNGA KOL</td>
+                <td><input type="number" class="input-jumlah" value="1000" oninput="hitungTotal()"> <span contenteditable="true">kilogram</span></td>
+            </tr>
+            <tr>
+                <td class="col-no">3</td>
+                <td contenteditable="true">SAYURAN WORTEL</td>
+                <td><input type="number" class="input-jumlah" value="500" oninput="hitungTotal()"> <span contenteditable="true">kilogram</span></td>
+            </tr>
+            <tr>
+                <td class="col-no">4</td>
+                <td contenteditable="true">SAYURAN KENTANG</td>
+                <td><input type="number" class="input-jumlah" value="500" oninput="hitungTotal()"> <span contenteditable="true">kilogram</span></td>
+            </tr>
+            <tr>
+                <td class="col-no">5</td>
+                <td contenteditable="true">SAYURAN TERUNG</td>
+                <td><input type="number" class="input-jumlah" value="500" oninput="hitungTotal()"> <span contenteditable="true">kilogram</span></td>
+            </tr>
+            <tr>
+                <td class="col-no">6</td>
+                <td contenteditable="true">CABE MERAH</td>
+                <td><input type="number" class="input-jumlah" value="500" oninput="hitungTotal()"> <span contenteditable="true">kilogram</span></td>
+            </tr>
+            <tr>
+                <td class="col-no">7</td>
+                <td contenteditable="true">CABE KERITING</td>
+                <td><input type="number" class="input-jumlah" value="200" oninput="hitungTotal()"> <span contenteditable="true">kilogram</span></td>
+            </tr>
+            <tr>
+                <td class="col-no">8</td>
+                <td contenteditable="true">BUAH ALPUKAT</td>
+                <td><input type="number" class="input-jumlah" value="2500" oninput="hitungTotal()"> <span contenteditable="true">kilogram</span></td>
+            </tr>
+            <tr>
+                <td class="col-no">9</td>
+                <td contenteditable="true">CABE RAWIT</td>
+                <td><input type="number" class="input-jumlah" value="500" oninput="hitungTotal()"> <span contenteditable="true">kilogram</span></td>
+            </tr>
+            <tr>
+                <td class="col-no">10</td>
+                <td contenteditable="true">BUAH MANGGA</td>
+                <td><input type="number" class="input-jumlah" value="2500" oninput="hitungTotal()"> <span contenteditable="true">kilogram</span></td>
+            </tr>
+            <tr>
+                <td class="col-no">11</td>
+                <td contenteditable="true">BUAH NAGA</td>
+                <td><input type="number" class="input-jumlah" value="2500" oninput="hitungTotal()"> <span contenteditable="true">kilogram</span></td>
+            </tr>
+            <tr>
+                <td class="col-no">12</td>
+                <td contenteditable="true">BUAH DURIAN</td>
+                <td><input type="number" class="input-jumlah" value="2500" oninput="hitungTotal()"> <span contenteditable="true">kilogram</span></td>
+            </tr>
+        </tbody>
+        <tfoot>
+            <tr class="row-total">
+                <td class="empty-cell"></td>
+                <td class="total-label">Total:</td>
+                <td class="total-value" id="totalJumlah">14700</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="controls">
+        <button onclick="tambahBaris()">+ Tambah Baris</button>
+        <button class="btn-print" onclick="window.print()">Cetak / Print</button>
+    </div>
+</div>
+
+<script>
+    // Fungsi untuk menghitung total otomatis
+    function hitungTotal() {
+        const inputs = document.querySelectorAll('.input-jumlah');
+        let total = 0;
+
+        inputs.forEach(input => {
+            const nilai = parseFloat(input.value);
+            if (!isNaN(nilai)) {
+                total += nilai;
+            }
+        });
+
+        document.getElementById('totalJumlah').textContent = total;
+    }
+
+    // Fungsi untuk menambah baris baru
+    function tambahBaris() {
+        const tbody = document.getElementById('tableBody');
+        const nomorBaru = tbody.rows.length + 1;
+        
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td class="col-no">${nomorBaru}</td>
+            <td contenteditable="true">NAMA BARANG</td>
+            <td><input type="number" class="input-jumlah" value="0" oninput="hitungTotal()"> <span contenteditable="true">kilogram</span></td>
+        `;
+        
+        tbody.appendChild(tr);
+        hitungTotal();
+    }
+
+    // Hitung total saat halaman pertama kali dimuat
+    window.onload = hitungTotal;
+</script>
+
+</body>
+</html>
